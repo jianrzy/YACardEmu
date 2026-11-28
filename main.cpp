@@ -24,6 +24,7 @@
 #include <thread>
 #include <atomic>
 #include <csignal>
+#include <cctype>
 #include <string>
 
 #include "C1231LR.h"
@@ -180,6 +181,11 @@ bool ReadConfig(const std::string &requestedPath)
 		globalSettings.card.cardPath = ini["config"]["basepath"];
 		globalSettings.card.SetCardName(ini["config"]["autoselectedcard"]);
 		globalSettings.serial.devicePath = ini["config"]["serialpath"];
+		{
+			std::string ai = ini["config"]["autoinsert"];
+			for (auto& c : ai) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+			globalSettings.card.autoInsert = (ai == "1" || ai == "true" || ai == "yes" || ai == "on");
+		}
 	}
 
 	{

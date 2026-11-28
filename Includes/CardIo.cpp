@@ -763,6 +763,15 @@ void CardIo::HandlePacket()
 		status.s = S::NO_JOB;
 	}
 
+	// autoinsert: when the game is waiting for a card, "tap" the selected one for the user
+	if (m_cardSettings->autoInsert && runningCommand && status.s == S::WAITING_FOR_CARD && !m_cardSettings->insertedCard) {
+		const std::string cardName = m_cardSettings->GetCardName();
+		if (CardName::IsValid(cardName) && ghc::filesystem::exists(m_cardSettings->cardPath + cardName)) {
+			g_logger->info("Auto inserting card \"{}\"", cardName);
+			m_cardSettings->insertedCard = true;
+		}
+	}
+
 	ProcessNewPosition();
 
 	if (runningCommand) {
