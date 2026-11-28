@@ -78,7 +78,7 @@ bool Printer::RegisterFont(std::vector<uint8_t>& data)
 	data.erase(data.begin());
 	std::vector<bool> bits = ConvertToBits(data);
 
-	constexpr uint8_t dimensions = 24;
+	constexpr uint8_t dimensions = customGlyphDimensions;
 	SDL_Surface* glyph = QuickCreateSurface(dimensions, dimensions);
 	if (glyph == nullptr)
 		return false;
@@ -97,16 +97,10 @@ bool Printer::RegisterFont(std::vector<uint8_t>& data)
 
 	SDL_UnlockSurface(glyph);
 
-	// The default 25x25 glyph is just slighly too small to match up with our font, so resize it
-	SDL_Surface* scaledGlyph = QuickCreateSurface(maxCustomGylphDimensions, maxCustomGylphDimensions);
-	SDL_BlitScaled(glyph, NULL, scaledGlyph, NULL);
-
-	SDL_FreeSurface(glyph);
-	if (scaledGlyph == nullptr)
-		return false;
-
+	// The glyph is kept at the size the game sent it. RenderLines draws it as is, or scales it up
+	// to a full cell when the game asks for a bigger size.
 	// A running print job holds its own reference to the old glyph, it's freed once that's done
-	m_customGlyphs.at(slot) = MakeSurface(scaledGlyph);
+	m_customGlyphs.at(slot) = MakeSurface(glyph);
 
 	return true;
 }
@@ -326,8 +320,11 @@ void Printer::RenderLines(const std::vector<PrintCommand>& queue, SDL_Surface* i
 							scaledCustomGlyph = nullptr;
 						}
 						else {
+							// Normal size: draw the bitmap as the game sent it, centered in its cell
+							location.x += customGlyphOffsetX;
+							location.y += customGlyphOffsetY;
 							SDL_BlitSurface(glyphs.at(currentChar).get(), NULL, image, &location);
-							xPos += glyphs.at(currentChar)->w;
+							xPos += maxCustomGylphDimensions;
 						}
 					}
 					continue;
