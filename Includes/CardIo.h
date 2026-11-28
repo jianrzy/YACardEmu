@@ -74,6 +74,7 @@ public:
 		std::atomic<bool> hasCard{ false };
 		std::atomic<bool> waitingForCard{ false };
 		std::atomic<bool> reportDispenserEmpty{ false };
+		bool autoInsert = false; // Insert the selected card by itself whenever the game asks for one (set once from config.ini)
 		std::string mech = "C1231LR";
 
 		std::string GetCardName() const

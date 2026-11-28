@@ -26,4 +26,8 @@
 ; use it on this machine set this to 127.0.0.1
 ;apihost = 127.0.0.1
 apiport = 8080
+; When the game asks you to insert a card, insert the selected card automatically
+; (no need to press "Insert Card" in the web UI). Works for every targetdevice.
+; true / false
+;autoinsert = true
 autoselectedcard = card.bin
