@@ -149,7 +149,15 @@ public:
 	bool m_isHorizontalCard = false;
 
 protected:
+	// Size of the cell a custom glyph takes up on the card, this decides how far the next character moves
 	static constexpr uint8_t maxCustomGylphDimensions = 30;
+
+	// The game sends custom glyphs as 24x24 bitmaps. When they are printed at normal size (the symbols
+	// in the boxes of the Class table, for example) they are drawn at that size, centered in the
+	// cell above. Blown up to fill the whole cell they overflow the printed boxes of the card.
+	static constexpr uint8_t customGlyphDimensions = 24;
+	static constexpr int customGlyphOffsetX = 2;
+	static constexpr int customGlyphOffsetY = 4;
 
 	struct PrintCommand {
 		uint8_t offset = 0;
